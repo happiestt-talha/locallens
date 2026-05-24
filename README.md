@@ -23,13 +23,13 @@ LocalLens aggregates hyperlocal news from Pakistan's top sources, delivers AI-po
 
 ## 🏗️ Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| **Backend** | Python 3.11, FastAPI, Celery, Redis, MongoDB |
+| Layer            | Technology                                        |
+| ---------------- | ------------------------------------------------- |
+| **Backend**      | Python 3.11, FastAPI, Celery, Redis, MongoDB      |
 | **Web Frontend** | Next.js 14, TypeScript, Tailwind CSS, React Query |
-| **Mobile** | Flutter 3.x, Riverpod, Dio, Firebase Messaging |
-| **Monitoring** | Sentry (error tracking), Structured JSON logging |
-| **Load Testing** | Locust |
+| **Mobile**       | Flutter 3.x, Riverpod, Dio, Firebase Messaging    |
+| **Monitoring**   | Sentry (error tracking), Structured JSON logging  |
+| **Load Testing** | Locust                                            |
 
 ---
 
@@ -138,12 +138,14 @@ celery -A app.workers.celery_app beat --loglevel=info
 ```
 
 **Test health check:**
+
 ```bash
 curl http://localhost:8000/health
 # Response: {"status": "ok", "database": "connected", "redis": "connected", ...}
 ```
 
 **API Documentation:**
+
 - Swagger UI: http://localhost:8000/docs
 - ReDoc: http://localhost:8000/redoc
 
@@ -168,6 +170,7 @@ npm run dev
 **Access:** http://localhost:3000
 
 **Build for production:**
+
 ```bash
 npm run build
 npm start
@@ -205,12 +208,14 @@ flutter build ios --release
 **Access:** http://localhost:8000/admin/login
 
 **Default credentials:**
+
 - Username: `admin`
 - Password: `admin123`
 
 ⚠️ **Change these before production!**
 
 ### Admin Features:
+
 - **Sources Management**: Add, enable/disable news sources
 - **Scrape Logs**: Monitor scraper performance and errors
 - **Source Health**: Track article ingestion rates and error counts
@@ -220,11 +225,13 @@ flutter build ios --release
 ## 📊 Monitoring & Observability
 
 ### Health Check Endpoint
+
 ```bash
 GET /health
 ```
 
 Response includes:
+
 - Database connection status
 - Redis status
 - Celery queue depth
@@ -233,11 +240,13 @@ Response includes:
 ### Error Tracking (Sentry)
 
 Set environment variable:
+
 ```bash
 SENTRY_DSN=https://your-key@sentry.io/your-project-id
 ```
 
 Automatic error capture for:
+
 - FastAPI exceptions
 - Celery task failures
 - Unhandled exceptions
@@ -245,6 +254,7 @@ Automatic error capture for:
 ### Structured Logging
 
 All logs output as JSON:
+
 ```json
 {
   "timestamp": "2026-05-23T14:30:45.123456",
@@ -277,6 +287,7 @@ locust -f locustfile.py --host=http://localhost:8000 \
 ```
 
 **Scenarios tested:**
+
 - Feed endpoint (3x weight)
 - Trending endpoint (1x weight)
 - Search endpoint (1x weight)
@@ -302,6 +313,7 @@ locust -f locustfile.py --host=http://localhost:8000 \
 5. Deployments trigger on `main` branch push
 
 **Procfile processes:**
+
 - `web` – FastAPI server (scales horizontally)
 - `worker` – Celery worker (scraping/processing)
 - `beat` – Celery beat (scheduled tasks)
@@ -316,12 +328,14 @@ locust -f locustfile.py --host=http://localhost:8000 \
 ### Mobile (App Stores)
 
 **Google Play:**
+
 ```bash
 flutter build appbundle --release
 # Upload to Google Play Console
 ```
 
 **Apple App Store:**
+
 ```bash
 flutter build ios --release
 # Submit via Xcode or App Store Connect
@@ -332,6 +346,7 @@ flutter build ios --release
 ## 📋 Environment Variables Reference
 
 ### Development (`.env`)
+
 ```bash
 MONGODB_URI=mongodb://localhost:27017/locallens
 REDIS_URL=redis://localhost:6379/0
@@ -342,6 +357,7 @@ JWT_SECRET=dev_secret_change_in_prod
 ```
 
 ### Production (`.env.production`)
+
 ```bash
 MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/locallens
 REDIS_URL=redis://:password@host:6379/0
@@ -358,34 +374,37 @@ TRANSLATE_PROVIDER=google
 
 ## 📈 API Endpoints (Backend)
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | `/api/v1/feed` | ❌ | Get paginated news feed |
-| GET | `/api/v1/trending` | ❌ | Get trending stories |
-| GET | `/api/v1/search` | ❌ | Full-text search |
-| GET | `/api/v1/articles/{id}` | ❌ | Article detail |
-| GET | `/health` | ❌ | Health check |
-| GET | `/admin/login` | ❌ | Admin login form |
-| GET | `/admin/sources` | ✅ | Manage sources |
-| GET | `/admin/logs` | ✅ | View scrape logs |
+| Method | Endpoint                | Auth | Description             |
+| ------ | ----------------------- | ---- | ----------------------- |
+| GET    | `/api/v1/feed`          | ❌   | Get paginated news feed |
+| GET    | `/api/v1/trending`      | ❌   | Get trending stories    |
+| GET    | `/api/v1/search`        | ❌   | Full-text search        |
+| GET    | `/api/v1/articles/{id}` | ❌   | Article detail          |
+| GET    | `/health`               | ❌   | Health check            |
+| GET    | `/admin/login`          | ❌   | Admin login form        |
+| GET    | `/admin/sources`        | ✅   | Manage sources          |
+| GET    | `/admin/logs`           | ✅   | View scrape logs        |
 
 ---
 
 ## 🧪 Testing
 
 ### Backend Unit Tests
+
 ```bash
 cd backend
 pytest tests/
 ```
 
 ### Load Testing
+
 ```bash
 cd backend
 locust -f locustfile.py --host=http://localhost:8000
 ```
 
 ### Web Component Tests
+
 ```bash
 cd web
 npm test
@@ -396,6 +415,7 @@ npm test
 ## 🐛 Troubleshooting
 
 ### MongoDB Connection Refused
+
 ```bash
 # macOS/Linux
 brew services start mongodb-community
@@ -405,6 +425,7 @@ docker run -d -p 27017:27017 --name mongodb mongo
 ```
 
 ### Redis Connection Refused
+
 ```bash
 # macOS/Linux
 brew services start redis
@@ -414,6 +435,7 @@ docker run -d -p 6379:6379 --name redis redis
 ```
 
 ### Celery Tasks Not Running
+
 ```bash
 # Check if Redis is accessible
 redis-cli ping
@@ -426,6 +448,7 @@ celery -A app.workers.celery_app worker --loglevel=debug
 ```
 
 ### Admin Panel Login Fails
+
 - Verify JWT_SECRET is set and consistent across restarts
 - Check that redis_client is properly initialized
 - Review logs for token validation errors
