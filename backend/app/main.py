@@ -2,14 +2,15 @@
 import os
 from contextlib import asynccontextmanager
 from celery import Celery
-from fastapi import FastAPI, WebSocket, Request
+from fastapi import FastAPI, WebSocket, Request, status, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, RedirectResponse
 from app.core.sentry import init_sentry
 from app.core.logging import setup_logging
 from app.api.v1 import router as v1_router
 from app.admin.routes import router as admin_router
 from app.core.database import mongodb
-from app.core.redis_client import init_redis, close_redis, redis_client
+from app.core.redis_client import init_redis, close_redis, get_redis
 from app.core.config import settings
 from app.core.rate_limit import limiter, setup_rate_limit
 from app.core.websocket import manager
@@ -46,6 +47,12 @@ app = FastAPI(
     version="1.0",
     lifespan=lifespan,
 )
+
+@app.exception_handler(HTTPException)
+async def auth_exception_handler(request: Request, exc: HTTPException):
+    if exc.status_code == status.HTTP_401_UNAUTHORIZED:
+        return RedirectResponse(url="/admin/login")
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 setup_rate_limit(app)
 
@@ -84,8 +91,9 @@ async def health():
     # Check Redis
     redis_ok = False
     try:
-        if redis_client:
-            await redis_client.ping()
+        rc = get_redis()
+        if rc:
+            await rc.ping()
             redis_ok = True
     except Exception:
         pass

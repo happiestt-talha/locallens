@@ -14,7 +14,7 @@ celery_app = Celery(
     "locallens",
     broker=settings.celery_broker_url,
     backend=settings.celery_result_backend,
-    include=["app.workers.scrape_task", "app.workers.translate_task", "app.workers.summarize_task", "app.workers.categorize_task", "app.workers.trending_task"],
+    include=["app.workers.scrape_task", "app.workers.translate_task", "app.workers.summarize_task", "app.workers.categorize_task", "app.workers.trending_task", "app.workers.cooldown_task"],
 )
 
 celery_app.conf.update(
@@ -27,14 +27,17 @@ celery_app.conf.update(
     task_time_limit=30 * 60,
     task_soft_time_limit=25 * 60,
     beat_schedule={
-        "scrape-geo-every-30-min": {
-            "task": "app.workers.scrape_task.scrape_dawn",
-            "schedule": 1800.0,  # 30 minutes
-            "options": {"expires": 540.0},
+        "check-all-sources-every-minute": {
+            "task": "app.workers.scrape_task.check_due_sources",
+            "schedule": 60.0,  # every minute
         },
         "calculate-trending-hourly": {
             "task": "app.workers.trending_task.calculate_trending_scores",
             "schedule": 3600.0,  # every hour
+        },
+        "reactivate-sources-hourly": {
+            "task": "app.workers.cooldown_task.reactivate_sources",
+            "schedule": 3600.0,
         },
     },
 )

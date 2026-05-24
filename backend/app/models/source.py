@@ -17,6 +17,8 @@ class Source(BaseModel):
     last_scraped_at: Optional[datetime] = None
     articles_today: int = 0
     error_count: int = 0
+    last_error_at: Optional[datetime] = None
+    cooldown_until: Optional[datetime] = None
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
     class Config:

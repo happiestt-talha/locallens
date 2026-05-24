@@ -6,7 +6,7 @@ from ..core.database import get_database
 from .auth import authenticate_user, create_access_token, get_current_user
 from bson import ObjectId
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 templates = Jinja2Templates(directory="app/templates")
@@ -36,7 +36,15 @@ async def admin_sources(
     sources = await db.sources.find().to_list(100)
     for s in sources:
         s["_id"] = str(s["_id"])
-    return templates.TemplateResponse("sources.html", {"request": request, "sources": sources})
+    return templates.TemplateResponse(
+        "sources.html",
+        {
+            "request": request,
+            "sources": sources,
+            "utcnow": datetime.utcnow,
+            "timedelta": timedelta
+        }
+    )
 
 @router.post("/sources/add")
 async def add_source(
@@ -46,7 +54,7 @@ async def add_source(
     feed_url: str = Form(...),
     language: str = Form(...),
     scrape_interval_min: int = Form(30),
-    scraper_class: str = Form(...),
+    scraper_class: str = Form(""),  # optional
     db: AsyncIOMotorDatabase = Depends(get_database),
     _=Depends(get_current_user)
 ):
@@ -56,7 +64,7 @@ async def add_source(
         "feed_url": feed_url,
         "language": language,
         "scrape_interval_min": scrape_interval_min,
-        "scraper_class": scraper_class,
+        "scraper_class": scraper_class if scraper_class else None,
         "is_active": True,
         "created_at": datetime.utcnow(),
         "error_count": 0,
@@ -75,6 +83,45 @@ async def toggle_source(
     if source:
         new_status = not source.get("is_active", True)
         await db.sources.update_one({"_id": ObjectId(source_id)}, {"$set": {"is_active": new_status}})
+    return RedirectResponse(url="/admin/sources", status_code=303)
+
+@router.post("/sources/{source_id}/update_interval")
+async def update_interval(
+    source_id: str,
+    interval_min: int = Form(...),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+    _=Depends(get_current_user)
+):
+    await db.sources.update_one(
+        {"_id": ObjectId(source_id)},
+        {"$set": {"scrape_interval_min": interval_min}}
+    )
+    return RedirectResponse(url="/admin/sources", status_code=303)
+
+@router.post("/sources/{source_id}/scrape_now")
+async def scrape_now(
+    source_id: str,
+    db: AsyncIOMotorDatabase = Depends(get_database),
+    _=Depends(get_current_user)
+):
+    from app.workers.scrape_task import scrape_source_by_id
+    scrape_source_by_id.delay(source_id)
+    return RedirectResponse(url="/admin/sources", status_code=303)
+
+@router.post("/sources/{source_id}/reset_cooldown")
+async def reset_cooldown(
+    source_id: str,
+    db: AsyncIOMotorDatabase = Depends(get_database),
+    _=Depends(get_current_user)
+):
+    await db.sources.update_one(
+        {"_id": ObjectId(source_id)},
+        {"$set": {
+            "cooldown_until": None,
+            "error_count": 0,
+            "is_active": True
+        }}
+    )
     return RedirectResponse(url="/admin/sources", status_code=303)
 
 @router.get("/logs", response_class=HTMLResponse)

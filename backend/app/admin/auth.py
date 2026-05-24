@@ -29,10 +29,28 @@ def create_access_token(data: dict):
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
-security = HTTPBearer()
+from fastapi import Request as _Request
 
-async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    token = credentials.credentials
+security = HTTPBearer(auto_error=False)
+
+async def get_current_user(
+    request: _Request,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+):
+    token = None
+
+    # 1. Try cookie first (browser login flow)
+    cookie = request.cookies.get("access_token")
+    if cookie and cookie.startswith("Bearer "):
+        token = cookie[len("Bearer "):]
+
+    # 2. Fall back to Authorization header (API calls)
+    if not token and credentials:
+        token = credentials.credentials
+
+    if not token:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         username = payload.get("sub")
@@ -41,3 +59,4 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         return {"username": username}
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
+

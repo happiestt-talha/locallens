@@ -1,27 +1,331 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Admin Login - LocalLens</title>
-  <style>
-    body { font-family: Arial, sans-serif; background: #f5f5f5; }
-    .login-container { max-width: 400px; margin: 100px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    h2 { text-align: center; color: #333; }
-    .error { color: #d32f2f; margin-bottom: 15px; }
-    form { display: flex; flex-direction: column; }
-    input { padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
-    button { padding: 10px; margin-top: 15px; background: #1976d2; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
-    button:hover { background: #1565c0; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — LocalLens</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-900: #0a1f12;
+    --green-800: #122b1a;
+    --green-700: #1B6B3A;
+    --green-600: #2d8a50;
+    --green-400: #52b870;
+    --green-200: #a8ddb8;
+    --green-100: #d4f0de;
+    --green-50:  #eef8f2;
+    --gold:      #C9A84C;
+    --gold-dim:  #a08336;
+    --cream:     #faf7f2;
+    --text-dark: #0f1a14;
+    --text-mid:  #3d5248;
+    --text-mute: #7a9484;
+    --border:    rgba(27,107,58,0.15);
+    --radius:    14px;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+  }
+
+  body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+  }
+
+  /* LEFT PANEL */
+  .panel-left {
+    background: var(--green-800);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px 52px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel-left::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -120px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.12);
+  }
+  .panel-left::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.08);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1;
+  }
+
+  .brand-icon {
+    width: 40px; height: 40px;
+    background: var(--gold);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .brand-icon svg { width: 22px; height: 22px; fill: var(--green-900); }
+
+  .brand-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+
+  .brand-name span {
+    color: var(--gold);
+  }
+
+  .panel-hero {
+    z-index: 1;
+  }
+
+  .panel-hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    line-height: 1.15;
+    color: #fff;
+    margin-bottom: 20px;
+  }
+
+  .panel-hero h1 em {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .panel-hero p {
+    font-size: 15px;
+    color: var(--green-200);
+    line-height: 1.7;
+    max-width: 340px;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    z-index: 1;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .stat-box .num {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .stat-box .lbl {
+    font-size: 11px;
+    color: var(--green-200);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  /* RIGHT PANEL */
+  .panel-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .login-card .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--green-700);
+    margin-bottom: 10px;
+  }
+
+  .login-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .login-card .sub {
+    font-size: 14px;
+    color: var(--text-mute);
+    margin-bottom: 40px;
+  }
+
+  .field {
+    margin-bottom: 20px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-mid);
+    margin-bottom: 8px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 13px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text-dark);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .field input::placeholder { color: var(--text-mute); }
+
+  .field input:focus {
+    border-color: var(--green-700);
+    box-shadow: 0 0 0 3px rgba(27,107,58,0.1);
+  }
+
+  .error-msg {
+    background: #fff0f0;
+    border: 1px solid #ffc9c9;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #c0392b;
+    margin-bottom: 20px;
+    display: none;
+  }
+
+  .error-msg.show { display: block; }
+
+  .btn-login {
+    width: 100%;
+    padding: 14px;
+    background: var(--green-700);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.2px;
+    margin-top: 8px;
+  }
+
+  .btn-login:hover { background: var(--green-600); }
+  .btn-login:active { transform: scale(0.99); }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 12px;
+    color: var(--text-mute);
+  }
+
+  .footer-note a { color: var(--green-700); text-decoration: none; }
+
+  @media (max-width: 820px) {
+    body { grid-template-columns: 1fr; }
+    .panel-left { display: none; }
+    .panel-right { padding: 32px 24px; }
+  }
+</style>
 </head>
 <body>
-  <div class="login-container">
-    <h2>LocalLens Admin</h2>
-    {% if error %}<div class="error">{{ error }}</div>{% endif %}
-    <form method="post">
-      <input type="text" name="username" placeholder="Username" required>
-      <input type="password" name="password" placeholder="Password" required>
-      <button type="submit">Login</button>
-    </form>
+
+<div class="panel-left">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+      </svg>
+    </div>
+    <span class="brand-name">Local<span>Lens</span></span>
   </div>
+
+  <div class="panel-hero">
+    <h1>Pakistan ki khabar,<br><em>aapki zaban mein.</em></h1>
+    <p>Manage news sources, monitor scraper health, and keep Pakistan's hyperlocal feed running — all from one admin panel.</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <span class="num">8</span>
+      <span class="lbl">Sources</span>
+    </div>
+    <div class="stat-box">
+      <span class="num">500+</span>
+      <span class="lbl">Articles/day</span>
+    </div>
+    <div class="stat-box">
+      <span class="num">6</span>
+      <span class="lbl">Cities</span>
+    </div>
+  </div>
+</div>
+
+<div class="panel-right">
+  <div class="login-card">
+    <p class="eyebrow">Admin Portal</p>
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to manage sources and scrapers.</p>
+
+    <div class="error-msg" id="errorMsg">
+      Invalid username or password. Please try again.
+    </div>
+
+    <form method="post" action="/admin/login">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" class="btn-login">Sign in to Admin</button>
+    </form>
+
+    <p class="footer-note">
+      LocalLens Admin &mdash; <a href="https://locallens.pk" target="_blank">locallens.pk</a>
+    </p>
+  </div>
+</div>
+
 </body>
 </html>

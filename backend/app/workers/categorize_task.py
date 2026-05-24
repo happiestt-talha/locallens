@@ -1,19 +1,20 @@
 import asyncio
 import os
 import json
-from anthropic import AsyncAnthropic
+from groq import AsyncGroq
 from bson import ObjectId
 from app.workers.celery_app import celery_app
 from app.core.database import mongodb
 from app.core.city_tagger import detect_cities
+from app.core.config import settings
 
-_anthropic_client = None
+_groq_client = None
 
-def get_anthropic_client():
-    global _anthropic_client
-    if _anthropic_client is None:
-        _anthropic_client = AsyncAnthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
-    return _anthropic_client
+def get_groq_client():
+    global _groq_client
+    if _groq_client is None:
+        _groq_client = AsyncGroq(api_key=settings.groq_api_key)
+    return _groq_client
 
 CATEGORIES = ["politics", "sports", "business", "crime", "technology", "weather", "entertainment", "general"]
 CITIES = [
@@ -61,14 +62,14 @@ Article title: {title}
 Article body: {body}
 
 Return ONLY valid JSON, no extra text."""
-        anthropic_client = get_anthropic_client()
-        response = await anthropic_client.messages.create(
-            model="claude-3-sonnet-20241022",
+        groq_client = get_groq_client()
+        response = await groq_client.chat.completions.create(
+            model="llama-3.1-8b-instant",
             max_tokens=300,
             temperature=0.2,
             messages=[{"role": "user", "content": prompt}]
         )
-        result_text = response.content[0].text.strip()
+        result_text = response.choices[0].message.content.strip()
         # Extract JSON
         try:
             if result_text.startswith("```json"):
