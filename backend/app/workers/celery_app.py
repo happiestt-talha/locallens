@@ -1,6 +1,14 @@
 # app/workers/celery_app.py
 from celery import Celery
 from app.core.config import settings
+from app.core.sentry import init_sentry
+from app.core.logging import setup_logging
+
+# Initialize structured logging
+setup_logging()
+
+# Initialize Sentry error tracking
+init_sentry()
 
 celery_app = Celery(
     "locallens",

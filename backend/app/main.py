@@ -1,15 +1,24 @@
 # app/main.py
+import os
 from contextlib import asynccontextmanager
+from celery import Celery
 from fastapi import FastAPI, WebSocket, Request
 from fastapi.middleware.cors import CORSMiddleware
+from app.core.sentry import init_sentry
+from app.core.logging import setup_logging
 from app.api.v1 import router as v1_router
+from app.admin.routes import router as admin_router
 from app.core.database import mongodb
-from app.core.redis_client import init_redis, close_redis
+from app.core.redis_client import init_redis, close_redis, redis_client
 from app.core.config import settings
 from app.core.rate_limit import limiter, setup_rate_limit
 from app.core.websocket import manager
 
+# Initialize structured logging
+setup_logging()
 
+# Initialize Sentry error tracking
+init_sentry()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
@@ -49,6 +58,7 @@ app.add_middleware(
 )
 
 app.include_router(v1_router)
+app.include_router(admin_router)
 
 
 @app.websocket("/ws/live")
@@ -63,4 +73,41 @@ async def websocket_live(websocket: WebSocket):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "environment": settings.environment}
+    # Check database
+    db_ok = False
+    try:
+        await mongodb.get_db().command("ping")
+        db_ok = True
+    except Exception:
+        pass
+
+    # Check Redis
+    redis_ok = False
+    try:
+        if redis_client:
+            await redis_client.ping()
+            redis_ok = True
+    except Exception:
+        pass
+
+    # Check Celery worker queue depth
+    celery_app = Celery(broker=os.getenv("REDIS_URL", "redis://localhost:6379/0"))
+    inspect = celery_app.control.inspect()
+    queue_depth = 0
+    try:
+        stats = inspect.stats()
+        if stats:
+            # approximate pending tasks (not exact, but gives indication)
+            active = inspect.active()
+            reserved = inspect.reserved()
+            queue_depth = sum(len(v) for v in (active or {}).values()) + sum(len(v) for v in (reserved or {}).values())
+    except Exception:
+        queue_depth = -1
+
+    return {
+        "status": "ok" if db_ok and redis_ok else "degraded",
+        "database": "connected" if db_ok else "disconnected",
+        "redis": "connected" if redis_ok else "disconnected",
+        "celery_queue_depth": queue_depth,
+        "environment": os.getenv("ENVIRONMENT", "development")
+    }
