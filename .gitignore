@@ -1,0 +1,176 @@
+# Node.js
+node_modules/
+
+# Build output
+dist/
+build/
+out/
+.next/
+.vite/
+/.parcel-cache/
+/.turbo/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Dependency directories
+jspm_packages/
+
+# Optional npm cache directory
+.npm/
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Test coverage
+coverage/
+coverage-final.json
+.nyc_output/
+
+# Editor directories and files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Misc
+*.log
+*.tmp
+*.temp
+
+# Local overrides
+local.env
+
+# Storybook
+storybook-static/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.pyz
+*.pywz
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+
+# Python virtual environments
+venv/
+.venv/
+env/
+.env/
+ENV/
+env.bak/
+venv.bak/
+.virtualenv/
+backend/venv/
+backend/.venv/
+
+# Python testing & coverage
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.hypothesis/
+htmlcov/
+.tox/
+.nox/
+nosetests.xml
+pytest.ini
+test-results/
+
+# Python type checkers
+.pytype/
+.pyre/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Project-specific directories
+
+# Backend (Python/FastAPI)
+backend/node_modules/
+backend/.env
+backend/.DS_Store
+backend/celerybeat-schedule*
+backend/*.bak
+backend/*.dat
+backend/*.dir
+
+# Web build outputs
+web/.next/
+web/.nuxt/
+web/.vite/
+web/dist/
+web/build/
+web/.parcel-cache/
+web/.turbo/
+web/next-env.d.ts
+
+# Mobile (Flutter/Android/iOS)
+mobile/.dart_tool/
+mobile/.flutter-plugins-dependencies
+mobile/.pub-cache/
+mobile/.pub/
+mobile/build/
+mobile/.gradle/
+mobile/.idea/
+mobile/.vscode/
+mobile/.android/
+mobile/.ios/
+mobile/.metadata
+mobile/*.iml
+
+# Firebase / Google Services (contains API keys)
+mobile/android/app/google-services.json
+mobile/ios/Runner/GoogleService-Info.plist
+
+# Flutter generated plugin registrants
+mobile/linux/flutter/generated_plugin_registrant.cc
+mobile/linux/flutter/generated_plugin_registrant.h
+mobile/linux/flutter/generated_plugins.cmake
+mobile/macos/Flutter/GeneratedPluginRegistrant.swift
+mobile/windows/flutter/generated_plugin_registrant.cc
+mobile/windows/flutter/generated_plugin_registrant.h
+mobile/windows/flutter/generated_plugins.cmake

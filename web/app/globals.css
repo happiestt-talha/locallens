@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-text-primary font-sans;
+  }
+  /* Urdu RTL adjustments */
+  html[dir="rtl"] {
+    direction: rtl;
+  }
+  html[dir="rtl"] .space-x-reverse {
+    --tw-space-x-reverse: 1;
+  }
+}
